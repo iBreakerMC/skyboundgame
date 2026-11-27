@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skybound: Southern Circuit</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b1220'/%3E%3Cpath d='M16 5l3 12 8 4-8 1-3 6-3-6-8-1 8-4z' fill='%23f2a93b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="gl" aria-label="Skybound: Southern Circuit, a 3D flight game"></canvas>
+  <canvas id="hud"></canvas>
+
+  <div id="ui">
+    <!-- ============ BOOT ============ -->
+    <section class="screen" id="screen-boot" data-screen>
+      <div class="boot">
+        <div class="boot-mark">KESTREL<span>9</span></div>
+        <div class="boot-bar"><i></i></div>
+        <div class="boot-label">CALIBRATING FLIGHT SYSTEMS</div>
+      </div>
+    </section>
+
+    <!-- ============ MAIN MENU ============ -->
+    <section class="screen menu" id="screen-menu" data-screen>
+      <div class="menu-top">
+        <div class="brand">
+          <div class="brand-wing"></div>
+          <div class="brand-text">
+            <h1>SKYBOUND</h1>
+            <p>SOUTHERN CIRCUIT</p>
+          </div>
+        </div>
+        <div class="menu-status">
+          <span class="dot"></span> SYSTEMS NOMINAL
+          <span class="sep"></span> <span id="menu-fps">60</span> FPS
+        </div>
+      </div>
+
+      <div class="menu-main">
+        <div class="menu-panel">
+          <p class="eyebrow">KESTREL-9 &middot; PRECISION FLIGHT PROGRAM</p>
+          <h2>Find your line.<br><em>Own the sky.</em></h2>
+          <p class="lede">Three sorties across the Southern Circuit: a harbour run at golden hour,
+            a razor-thin alpine thread, and a storm approach in failing light.</p>
+          <div class="menu-actions">
+            <button class="btn primary" data-action="deploy">START FLIGHT</button>
+            <button class="btn" data-action="missions">MISSION SELECT</button>
+            <button class="btn" data-action="freeflight">FREE FLIGHT</button>
+            <button class="btn ghost" data-action="controls">CONTROLS</button>
+            <button class="btn ghost" data-action="settings">SETTINGS</button>
+          </div>
+          <div class="menu-record">
+            <div><label>BEST CIRCUIT</label><strong id="menu-best">--</strong></div>
+            <div><label>MEDALS</label><strong id="menu-medals">0 / 9</strong></div>
+            <div><label>LOGGED HOURS</label><strong id="menu-hours">0.0</strong></div>
+          </div>
+        </div>
+        <div class="menu-side">
+          <div class="card">
+            <label>AIRFRAME</label>
+            <p class="spec">Kestrel-9 &middot; single-seat aerobatic</p>
+            <div class="spec-row"><span>Engine</span><b>K-9 turboprop</b></div>
+            <div class="spec-row"><span>Cruise</span><b>320 km/h</b></div>
+            <div class="spec-row"><span>Stall</span><b>113 km/h</b></div>
+          </div>
+          <div class="card">
+            <label>CIRCUIT STATUS</label>
+            <ul class="route" id="menu-route"></ul>
+          </div>
+        </div>
+      </div>
+      <div class="menu-foot">
+        <span>BUILD 1.0 &middot; OFFLINE READY</span>
+        <span>KEYBOARD + MOUSE &middot; DESKTOP</span>
+      </div>
+    </section>
+
+    <!-- ============ MISSION SELECT ============ -->
+    <section class="screen sheet" id="screen-missions" data-screen>
+      <header class="sheet-head">
+        <div>
+          <p class="eyebrow">SOUTHERN CIRCUIT</p>
+          <h2>Mission Select</h2>
+        </div>
+        <button class="btn small" data-action="menu">BACK</button>
+      </header>
+      <div class="mission-grid" id="mission-grid"></div>
+      <footer class="sheet-foot">
+        <span>Progress and best scores are stored on this machine.</span>
+        <span class="amber" id="missions-total"></span>
+      </footer>
+    </section>
+
+    <!-- ============ BRIEFING ============ -->
+    <section class="screen sheet" id="screen-briefing" data-screen>
+      <header class="sheet-head">
+        <div>
+          <p class="eyebrow" id="brief-code">SORTIE 01</p>
+          <h2 id="brief-title">Harbour Departure</h2>
+        </div>
+        <button class="btn small" data-action="missions">BACK</button>
+      </header>
+      <div class="brief-body">
+        <div class="brief-left">
+          <p class="brief-text" id="brief-text"></p>
+          <h3>OBJECTIVES</h3>
+          <ol class="brief-objectives" id="brief-objectives"></ol>
+          <h3>FLIGHT PLAN</h3>
+          <div class="brief-stats" id="brief-stats"></div>
+        </div>
+        <aside class="brief-right">
+          <label>CONDITIONS</label>
+          <div class="wx" id="brief-wx"></div>
+          <label>AIRCRAFT</label>
+          <p class="spec">Kestrel-9 &middot; 1 crew &middot; 240 kg fuel</p>
+          <label>CONTROLS</label>
+          <div class="keys-mini">
+            <span><kbd>W</kbd><kbd>S</kbd> pitch</span>
+            <span><kbd>A</kbd><kbd>D</kbd> bank</span>
+            <span><kbd>Q</kbd><kbd>E</kbd> rudder</span>
+            <span><kbd>Shift</kbd> throttle up</span>
+            <span><kbd>Ctrl</kbd> throttle down</span>
+            <span><kbd>C</kbd> camera</span>
+          </div>
+          <button class="btn primary wide" data-action="launch" id="brief-launch">LAUNCH SORTIE</button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ PAUSE ============ -->
+    <section class="screen mini" id="screen-pause" data-screen>
+      <div class="dialog">
+        <p class="eyebrow">SORTIE PAUSED</p>
+        <h2 id="pause-title">Harbour Departure</h2>
+        <div class="dialog-actions">
+          <button class="btn primary" data-action="resume">RESUME FLIGHT</button>
+          <button class="btn" data-action="restart">RESTART SORTIE</button>
+          <button class="btn" data-action="controls">CONTROLS</button>
+          <button class="btn" data-action="settings">SETTINGS</button>
+          <button class="btn ghost" data-action="abort">ABANDON SORTIE</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SETTINGS ============ -->
+    <section class="screen sheet" id="screen-settings" data-screen>
+      <header class="sheet-head">
+        <div>
+          <p class="eyebrow">SYSTEM</p>
+          <h2>Settings</h2>
+        </div>
+        <button class="btn small" data-action="back">BACK</button>
+      </header>
+      <div class="settings-body">
+        <div class="setting">
+          <label>MASTER VOLUME</label>
+          <input type="range" min="0" max="100" value="80" id="set-volume" data-setting="volume">
+          <output id="out-volume">80%</output>
+        </div>
+        <div class="setting">
+          <label>ENGINE &amp; WIND</label>
+          <input type="range" min="0" max="100" value="85" id="set-engine" data-setting="engine">
+          <output id="out-engine">85%</output>
+        </div>
+        <div class="setting">
+          <label>MOUSE FLIGHT</label>
+          <div class="seg" data-setting="mouse">
+            <button data-value="on">ON</button><button data-value="off">OFF</button>
+          </div>
+          <output id="out-mouse">OFF</output>
+        </div>
+        <div class="setting">
+          <label>INVERT PITCH</label>
+          <div class="seg" data-setting="invert">
+            <button data-value="on">ON</button><button data-value="off">OFF</button>
+          </div>
+          <output id="out-invert">OFF</output>
+        </div>
+        <div class="setting">
+          <label>HUD SCALE</label>
+          <input type="range" min="80" max="120" value="100" id="set-hud" data-setting="hud">
+          <output id="out-hud">100%</output>
+        </div>
+        <div class="setting">
+          <label>GRAPHICS</label>
+          <div class="seg" data-setting="quality">
+            <button data-value="high">HIGH</button><button data-value="low">PERFORMANCE</button>
+          </div>
+          <output id="out-quality">HIGH</output>
+        </div>
+        <div class="setting wide">
+          <label>FLIGHT TUNING</label>
+          <div class="seg" data-setting="assist">
+            <button data-value="on">STABILITY ASSIST</button><button data-value="off">FULL MANUAL</button>
+          </div>
+          <output id="out-assist">ON</output>
+        </div>
+        <p class="hint">Settings save automatically. Sound starts on your first input, as browsers require.</p>
+      </div>
+    </section>
+
+    <!-- ============ CONTROLS ============ -->
+    <section class="screen sheet" id="screen-controls" data-screen>
+      <header class="sheet-head">
+        <div>
+          <p class="eyebrow">FLIGHT MANUAL</p>
+          <h2>Controls &amp; Technique</h2>
+        </div>
+        <button class="btn small" data-action="back">BACK</button>
+      </header>
+      <div class="controls-body">
+        <div class="ctl-col">
+          <h3>FLIGHT</h3>
+          <div class="ctl"><kbd>W</kbd><kbd>&uarr;</kbd><span>Pitch up / nose down on approach</span></div>
+          <div class="ctl"><kbd>S</kbd><kbd>&darr;</kbd><span>Pitch down</span></div>
+          <div class="ctl"><kbd>A</kbd><kbd>&larr;</kbd><span>Bank left</span></div>
+          <div class="ctl"><kbd>D</kbd><kbd>&rarr;</kbd><span>Bank right</span></div>
+          <div class="ctl"><kbd>Q</kbd><span>Rudder left</span></div>
+          <div class="ctl"><kbd>E</kbd><span>Rudder right</span></div>
+          <div class="ctl"><kbd>Shift</kbd><span>Throttle up</span></div>
+          <div class="ctl"><kbd>Ctrl</kbd><span>Throttle down</span></div>
+        </div>
+        <div class="ctl-col">
+          <h3>SYSTEMS</h3>
+          <div class="ctl"><kbd>C</kbd><span>Chase / cockpit camera</span></div>
+          <div class="ctl"><kbd>M</kbd><span>Mute audio</span></div>
+          <div class="ctl"><kbd>P</kbd><kbd>Esc</kbd><span>Pause</span></div>
+          <div class="ctl"><kbd>R</kbd><span>Restart sortie</span></div>
+          <div class="ctl"><kbd>H</kbd><span>Toggle HUD detail</span></div>
+          <div class="ctl"><kbd>Space</kbd><span>Air brake / wheel brake on ground</span></div>
+          <div class="ctl"><kbd>Mouse</kbd><span>Click-drag flight control</span></div>
+          <div class="ctl"><kbd>Wheel</kbd><span>Throttle trim</span></div>
+        </div>
+        <div class="technique">
+          <h3>TECHNIQUE</h3>
+          <p><b>Bank to turn.</b> The Kestrel turns by rolling; at 60 degrees of bank a level turn
+            tightens to roughly half the radius. Pull gently or you will bleed speed.</p>
+          <p><b>Speed is life.</b> Below 170 km/h the wing gets soft and the stall horn sounds.
+            Drop the nose, rebuild speed, then roll wings level.</p>
+          <p><b>Landing.</b> Line up with the runway centreline, keep 190&ndash;210 km/h over the
+            threshold, throttle idle, and touch down at less than 3 m/s of sink.</p>
+          <p><b>Fuel.</b> Full throttle burns tanks fast. Cruise at 70% and save the reserves for
+            the approach.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ RESULT ============ -->
+    <section class="screen result" id="screen-result" data-screen>
+      <div class="result-card">
+        <div class="result-top">
+          <p class="eyebrow" id="result-code">SORTIE COMPLETE</p>
+          <h2 id="result-title">Harbour Departure</h2>
+          <p class="result-sub" id="result-sub">A clean run down the coast.</p>
+        </div>
+        <div class="result-medal" id="result-medal">
+          <div class="medal"><span></span></div>
+          <div class="medal-label">GOLD</div>
+        </div>
+        <div class="result-grid" id="result-grid"></div>
+        <div class="result-score">
+          <label>FLIGHT SCORE</label>
+          <strong id="result-score">0</strong>
+          <span id="result-best">BEST 0</span>
+        </div>
+        <div class="result-actions">
+          <button class="btn primary" data-action="result-next" id="result-next">NEXT SORTIE</button>
+          <button class="btn" data-action="result-retry">FLY AGAIN</button>
+          <button class="btn ghost" data-action="result-menu">MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="fatal" hidden><h3>RENDERER UNAVAILABLE</h3><p id="fatal-msg"></p></div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
