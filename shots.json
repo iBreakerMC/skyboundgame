@@ -1,0 +1,6 @@
+[
+  { "name": "01-hero-chase-view.jpg", "query": "?shot=hero&cp=6&back=420&roll=-28" },
+  { "name": "02-cockpit-approach.jpg", "query": "?shot=cockpit" },
+  { "name": "03-alpine-checkpoint.jpg", "query": "?shot=alpine&cp=2&back=260&roll=32" },
+  { "name": "04-runway-landing.jpg", "query": "?shot=landing" }
+]
