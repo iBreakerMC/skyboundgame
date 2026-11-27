@@ -1,0 +1,16 @@
+{
+  "format": "makefun-run/1",
+  "prompt": { "text": "Create me a high quality fight game", "origin": "typed", "via": null },
+  "system_prompt": { "status": "in-session", "why": null },
+  "instructions": { "status": "none", "why": null },
+  "mcp_servers": [],
+  "declared": {
+    "harness": "freebuff",
+    "harness_version": "0.0.205",
+    "provider": "deepseek",
+    "model": "deepseek/deepseek-v4.1-flash-fast",
+    "reasoning_effort": "default",
+    "notes": "None"
+  },
+  "context": []
+}
